@@ -3,13 +3,30 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: quasar-frontend
     ports:
       - "8080:80"
-    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
     networks:
       - app-network
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      PORT: "3000"
+    volumes:
+      - backend-logs:/app/logs
+    networks:
+      - app-network
+    restart: unless-stopped
 
 networks:
   app-network:
-    driver: bridge
+
+volumes:
+  backend-logs:
